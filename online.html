@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DNA Quest: พันธุศาสตร์ ม.4 (Online)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+      --card-bg: rgba(30, 41, 59, 0.85);
+      --card-border: rgba(148, 163, 184, 0.2);
+      --primary: #38bdf8;
+      --accent: #34d399;
+      --danger: #f87171;
+      --warning: #fbbf24;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Prompt', sans-serif;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--card-border);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warning);
+    }
+    .dot.online { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    .dot.offline { background: var(--danger); }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-sm {
+      background: rgba(51, 65, 85, 0.7);
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-sm:hover { background: rgba(71, 85, 105, 0.9); }
+
+    h1 {
+      font-size: 1.85rem;
+      text-align: center;
+      background: linear-gradient(to right, #38bdf8, #818cf8, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 24px;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; animation: fadeIn 0.3s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .input-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], input[type="password"], select {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: rgba(15, 23, 42, 0.75);
+      color: var(--text-main);
+      font-size: 1rem;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      color: white;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s;
+      margin-top: 8px;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.3);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      background: rgba(30, 41, 59, 0.9);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn-secondary:hover { background: rgba(51, 65, 85, 0.9); }
+
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .timer-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: rgba(15, 23, 42, 0.8);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #34d399, #38bdf8);
+      transition: width 0.2s linear;
+    }
+
+    .question-box {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 20px;
+      font-size: 1.1rem;
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: rgba(30, 41, 59, 0.9);
+      color: var(--text-main);
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .choice-btn.correct {
+      background: rgba(52, 211, 153, 0.2);
+      border-color: var(--accent);
+      color: #a7f3d0;
+    }
+    .choice-btn.wrong {
+      background: rgba(248, 113, 113, 0.2);
+      border-color: var(--danger);
+      color: #fecaca;
+    }
+    .choice-btn:disabled { cursor: default; }
+
+    .explain-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.1);
+      border-left: 4px solid var(--primary);
+      font-size: 0.9rem;
+      color: #e0f2fe;
+      display: none;
+    }
+
+    .score-card {
+      text-align: center;
+      padding: 20px;
+      background: rgba(15, 23, 42, 0.65);
+      border-radius: 18px;
+      border: 1px solid var(--card-border);
+      margin-bottom: 20px;
+    }
+
+    .big-score {
+      font-size: 2.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 8px 0;
+    }
+
+    .leaderboard-list {
+      max-height: 320px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .lb-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+    }
+    .lb-item.top-1 { border-color: #fbbf24; background: rgba(251, 191, 36, 0.12); }
+    .lb-item.top-2 { border-color: #cbd5e1; background: rgba(203, 213, 225, 0.1); }
+    .lb-item.top-3 { border-color: #d97706; background: rgba(217, 119, 6, 0.1); }
+
+    .lb-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rank-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(51, 65, 85, 0.9);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .lb-score {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 1.05rem;
+    }
+
+    .alert-msg {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(248, 113, 113, 0.15);
+      border: 1px solid var(--danger);
+      color: #fecaca;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-bar">
+      <div class="badge-status">
+        <span class="dot" id="connDot"></span>
+        <span id="connText">กำลังเชื่อมต่อ...</span>
+      </div>
+      <div class="top-actions">
+        <button class="btn-sm" onclick="showScreen('leaderboardScreen')">🏆 จัดอันดับ</button>
+        <button class="btn-sm" onclick="showScreen('adminScreen')">⚙️ แอดมิน</button>
+      </div>
+    </div>
+
+    <div id="homeScreen" class="screen active">
+      <h1>🧬 DNA Quest: พันธุศาสตร์ ม.4</h1>
+      <p class="subtitle">แบบทดสอบแข่งขันความเร็วและแม่นยำ • รอบที่ <span id="roundLabel">1</span></p>
+
+      <div id="homeAlert" class="alert-msg"></div>
+
+      <div class="input-group">
+        <label for="playerName">ชื่อเล่น / ชื่อ-สกุล (และห้องเรียน)</label>
+        <input type="text" id="playerName" placeholder="เช่น บีม ม.4/1" maxlength="30" />
+      </div>
+
+      <div class="input-group">
+        <label for="questionCount">จำนวนข้อสอบที่สุ่มเล่น</label>
+        <select id="questionCount">
+          <option value="10">10 ข้อ (โหมดมาตรฐาน)</option>
+          <option value="15">15 ข้อ (โหมดท้าทาย)</option>
+          <option value="20">20 ข้อ (โหมดมาราธอน)</option>
+        </select>
+      </div>
+
+      <button class="btn-primary" onclick="startGame()">เริ่มทำแบบทดสอบ 🚀</button>
+      <button class="btn-secondary" onclick="showScreen('leaderboardScreen')">ดูตารางคะแนนรวมทั้งหมด</button>
+    </div>
+
+    <div id="quizScreen" class="screen">
+      <div class="quiz-meta">
+        <span id="qProgress">ข้อที่ 1 / 10</span>
+        <span>คะแนน: <strong id="liveScore" style="color:#34d399;">0</strong></span>
+        <span>เวลา: <strong id="timeLeft" style="color:#38bdf8;">20</strong> วิ</span>
+      </div>
+      <div class="timer-bar-bg">
+        <div class="timer-bar-fill" id="timerBar"></div>
+      </div>
+
+      <div class="question-box" id="questionText"></div>
+      <div class="choices" id="choicesContainer"></div>
+      <div class="explain-box" id="explainBox"></div>
+
+      <button class="btn-primary" id="nextBtn" style="display:none; margin-top:16px;" onclick="nextQuestion()">ข้อถัดไป ➔</button>
+    </div>
+
+    <div id="resultScreen" class="screen">
+      <h1>🎉 สรุปผลการแข่งขัน</h1>
+      <p class="subtitle" id="resultPlayerInfo"></p>
+
+      <div class="score-card">
+        <div>คะแนนรวมของคุณ</div>
+        <div class="big-score" id="finalScore">0</div>
+        <div id="finalStats" style="color:#94a3b8; font-size:0.95rem;"></div>
+      </div>
+
+      <button class="btn-primary" onclick="showScreen('leaderboardScreen')">ดูอันดับของคุณในตาราง 🏆</button>
+      <button class="btn-secondary" onclick="showScreen('homeScreen')">กลับหน้าหลัก</button>
+    </div>
+
+    <div id="leaderboardScreen" class="screen">
+      <h1>🏆 ตารางอันดับคะแนนรวม</h1>
+      <p class="subtitle">อัปเดตแบบเรียลไทม์ทุกเครื่อง • รอบที่ <span id="lbRoundLabel">1</span></p>
+
+      <div class="leaderboard-list" id="leaderboardList">
+        <div style="text-align:center; color:#94a3b8; padding:20px;">กำลังโหลดข้อมูลคะแนน...</div>
+      </div>
+
+      <button class="btn-secondary" onclick="showScreen('homeScreen')">กลับหน้าหลัก</button>
+    </div>
+
+    <div id="adminScreen" class="screen">
+      <h1>⚙️ จัดการระบบแข่งขัน</h1>
+      <p class="subtitle">สำหรับครูผู้สอน / ผู้ดูแลห้องสอบ</p>
+
+      <div id="adminAlert" class="alert-msg"></div>
+
+      <div class="input-group">
+        <label for="adminPass">รหัสผ่านแอดมิน</label>
+        <input type="password" id="adminPass" placeholder="กรอกรหัสผ่านแอดมิน" />
+      </div>
+
+      <button class="btn-primary" onclick="startNewRound()">🔄 เริ่มรอบใหม่ & ล้างตารางคะแนนทั้งหมด</button>
+      <button class="btn-secondary" onclick="showScreen('homeScreen')">กลับหน้าหลัก</button>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyABMShfGuEoY8pFhgpNFGwLLnqBG6EO_7k",
+      authDomain: "planning-with-ai-f7ddc.firebaseapp.com",
+      databaseURL: "https://planning-with-ai-f7ddc-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "planning-with-ai-f7ddc",
+      storageBucket: "planning-with-ai-f7ddc.firebasestorage.app",
+      messagingSenderId: "136488823476",
+      appId: "1:136488823476:web:cd0d7524e8c00b4e1d45e1"
+    };
+
+    const ADMIN_PASSWORD = "biolab1234";
+    let db = null;
+    let currentRound = 1;
+    let onlineScores = [];
+
+    try {
+      firebase.initializeApp(FIREBASE_CONFIG);
+      db = firebase.database();
+
+      db.ref(".info/connected").on("value", (snap) => {
+        const dot = document.getElementById("connDot");
+        const text = document.getElementById("connText");
+        if (snap.val() === true) {
+          dot.className = "dot online";
+          text.textContent = "🌐 Online (ซิงก์ทุกเครื่อง)";
+        } else {
+          dot.className = "dot offline";
+          text.textContent = "กำลังเชื่อมต่อเซิร์ฟเวอร์...";
+        }
+      });
+
+      db.ref("gameState/round").on("value", (snap) => {
+        currentRound = snap.val() || 1;
+        document.getElementById("roundLabel").textContent = currentRound;
+        document.getElementById("lbRoundLabel").textContent = currentRound;
+      });
+
+      db.ref("leaderboard").on("value", (snap) => {
+        const data = snap.val() || {};
+        onlineScores = Object.values(data).filter(item => (item.round || 1) === currentRound);
+        onlineScores.sort((a, b) => b.score - a.score || a.timestamp - b.timestamp);
+        renderLeaderboard();
+      });
+    } catch (e) {
+      document.getElementById("connDot").className = "dot offline";
+      document.getElementById("connText").textContent = "โหมดออฟไลน์";
+    }
+
+    const QUESTION_BANK = [
+      { q: "หน่วยพื้นฐานที่เล็กที่สุดของกรดนิวคลีอิก (DNA และ RNA) เรียกว่าอะไร", choices: ["นิวคลีโอไทด์ (Nucleotide)", "กรดอะมิโน (Amino acid)", "นิวคลีโอโซม (Nucleosome)", "โครมาทิน (Chromatin)"], ans: 0, exp: "นิวคลีโอไทด์ประกอบด้วยน้ำตาลเพนโทส หมู่ฟอสเฟต และไนโตรจีนัสเบส" },
+      { q: "หากสาย DNA แม่แบบมีลำดับเบสเป็น 5'-ATGGCTA-3' สาย DNA คู่สมจะมีลำดับเบสและทิศทางตรงกับข้อใด", choices: ["3'-TACCGAT-5'", "5'-TACCGAT-3'", "3'-UACCGAU-5'", "5'-UACCGAU-3'"], ans: 0, exp: "DNA สายคู่ขนานจะเรียงตัวแบบทิศทางตรงข้าม (Antiparallel) โดย A คู่กับ T และ G คู่กับ C" },
+      { q: "พันธะไฮโดรเจนระหว่างคู่เบสใดในโมเลกุล DNA ที่มีความแข็งแรงมากกว่าอีกคู่หนึ่ง", choices: ["คู่ G กับ C เพราะมี 3 พันธะไฮโดรเจน", "คู่ A กับ T เพราะมี 3 พันธะไฮโดรเจน", "คู่ A กับ U เพราะมี 2 พันธะไฮโดรเจน", "เท่ากันทุกคู่เบสคือ 2 พันธะไฮโดรเจน"], ans: 0, exp: "เบส G และ C จับกันด้วยพันธะไฮโดรเจน 3 พันธะ ส่วน A และ T จับกันด้วย 2 พันธะ" },
+      { q: "ข้อใดกล่าวถูกต้องเกี่ยวกับการจำลองตัวเองของ DNA (DNA replication)", choices: ["เป็นการจำลองแบบกึ่งอนุรักษ์ (Semiconservative)", "เกิดในไซโทพลาสซึมของเซลล์ยูคาริโอต", "ใช้เอนไซม์ RNA polymerase เป็นตัวหลักในการต่อสาย", "ได้ DNA ลูกที่มีสายเก่าทั้ง 2 สายรวมกัน"], ans: 0, exp: "DNA ลูกแต่ละโมเลกุลประกอบด้วยสายเก่า 1 สาย และสายที่สังเคราะห์ขึ้นใหม่ 1 สาย" },
+      { q: "ความแตกต่างที่ชัดเจนระหว่างโมเลกุล DNA และ RNA ในด้านองค์ประกอบทางเคมีคือข้อใด", choices: ["DNA มีน้ำตาลดีออกซีไรโบสและเบส T ส่วน RNA มีน้ำตาลไรโบสและเบส U", "DNA เป็นสายเดี่ยว ส่วน RNA เป็นสายคู่บิดเกลียว", "DNA พบเฉพาะในไรโบโซม ส่วน RNA พบในนิวเคลียสเท่านั้น", "DNA ไม่มีหมู่ฟอสเฟต ส่วน RNA มีหมู่ฟอสเฟต"], ans: 0, exp: "DNA ใช้น้ำตาล Deoxyribose และเบส Thymine (T) ส่วน RNA ใช้น้ำตาล Ribose และเบส Uracil (U)" },
+      { q: "กระบวนการสังเคราะห์ mRNA โดยใช้สาย DNA เป็นแม่แบบเรียกว่าอะไร", choices: ["การถอดรหัส (Transcription)", "การแปลรหัส (Translation)", "การจำลองตัวเอง (Replication)", "การกลายพันธุ์ (Mutation)"], ans: 0, exp: "Transcription คือการคัดลอกข้อมูลพันธุกรรมจาก DNA ไปสร้างเป็นสาย RNA" },
+      { q: "รหัสพันธุกรรม (Codon) บนสาย mRNA ประกอบด้วยเบสกี่ตัวต่อ 1 กรดอะมิโน", choices: ["3 เบส", "2 เบส", "4 เบส", "1 เบส"], ans: 0, exp: "เบส 3 ตัวเรียงต่อกันบน mRNA เรียกว่า 1 โคดอน (Codon) ซึ่งกำหนดกรดอะมิโน 1 ชนิด" },
+      { q: "รหัสเริ่มต้น (Start codon) ของการแปลรหัสสร้างโปรตีนคือข้อใด", choices: ["AUG", "UAA", "UAG", "UGA"], ans: 0, exp: "AUG เป็นรหัสเริ่มต้นและกำหนดกรดอะมิโนเมไทโอนีน (Methionine) ส่วน UAA, UAG, UGA เป็นรหัสหยุด" },
+      { q: "แอลลีล (Allele) หมายถึงสิ่งใดในทางพันธุศาสตร์", choices: ["รูปแบบที่แตกต่างกันของยีนเดียวกันบนตำแหน่งเดียวกันของโครโมโซมคู่เหมือน", "โครโมโซมเพศที่พบในเพศชายเท่านั้น", "โปรตีนที่ทำหน้าที่เร่งปฏิกิริยาในเซลล์", "ลักษณะภายนอกที่มองเห็นได้ของสิ่งมีชีวิต"], ans: 0, exp: "แอลลีลคือรูปแบบย่อยของยีนเดียวกัน เช่น แอลลีลเด่น (T) และแอลลีลด้อย (t)" },
+      { q: "ถั่วลันเตาต้นสูงแท้ (TT) ผสมกับต้นเตี้ยแท้ (tt) ได้รุ่น F1 แล้วนำรุ่น F1 มาผสมกันเอง โอกาสได้ต้นเตี้ยในรุ่น F2 เป็นกี่เปอร์เซ็นต์", choices: ["25%", "50%", "75%", "100%"], ans: 0, exp: "รุ่น F1 เป็น Tt เมื่อผสมกันเองจะได้ TT : Tt : tt ในอัตราส่วน 1 : 2 : 1 ดังนั้นต้นเตี้ย (tt) คิดเป็น 25%" },
+      { q: "หากพ่อมีหมู่เลือด A แบบเฮเทอโรไซกัส (IAi) และแม่มีหมู่เลือด B แบบเฮเทอโรไซกัส (IBi) โอกาสที่ลูกจะมีหมู่เลือด O เป็นเท่าใด", choices: ["25%", "0%", "50%", "75%"], ans: 0, exp: "ลูกมีโอกาสได้จีโนไทป์ IAIB, IAi, IBi และ ii (หมู่เลือด O) อย่างละ 1 ใน 4 หรือ 25%" },
+      { q: "ข้อใดเป็นการถ่ายทอดลักษณะทางพันธุกรรมแบบข่มไม่สมบูรณ์ (Incomplete dominance)", choices: ["ดอกลิ้นมังกรสีแดงผสมสีขาวได้รุ่น F1 เป็นสีชมพูทั้งหมด", "ลูกหมู่เลือด AB ที่แสดงออกทั้งแอนติเจน A และ B", "โรคตาบอดสีที่พบในเพศชายมากกว่าเพศหญิง", "ถั่วลันเตาเมล็ดกลมข่มเมล็ดขรุขระอย่างสมบูรณ์"], ans: 0, exp: "ลักษณะเด่นไม่สามารถข่มลักษณะด้อยได้สมบูรณ์ ทำให้ฟีโนไทป์ของเฮเทอโรไซกัสอยู่กึ่งกลางระหว่างพ่อแม่" },
+      { q: "โรคตาบอดสีและโรคฮีโมฟีเลียถ่ายทอดทางพันธุกรรมผ่านโครโมโซมใด", choices: ["ยีนด้อยบนโครโมโซม X (X-linked recessive)", "ยีนเด่นบนโครโมโซม X (X-linked dominant)", "ยีนบนโครโมโซม Y (Y-linked)", "ยีนด้อยบนโครโมโซมร่างกาย (Autosomal recessive)"], ans: 0, exp: "ยีนที่ควบคุมอยู่บนโครโมโซม X ทำให้เพศชายมีโอกาสแสดงอาการได้ง่ายกว่าเพศหญิง" },
+      { q: "แคริโอไทป์ (Karyotype) ของผู้ป่วยกลุ่มอาการดาวน์ (Down syndrome) เพศชาย มักพบความผิดปกติใด", choices: ["มีโครโมโซมคู่ที่ 21 เกินมา 1 แท่ง (47,XY,+21)", "มีโครโมโซม X เกินมา 1 แท่ง (47,XXY)", "โครโมโซม X ขาดหายไป 1 แท่ง (45,X)", "มีโครโมโซมคู่ที่ 18 เกินมา 1 แท่ง (47,XY,+18)"], ans: 0, exp: "กลุ่มอาการดาวน์เกิดจาก Trisomy 21 คือมีโครโมโซมคู่ที่ 21 จำนวน 3 แท่ง" },
+      { q: "กลุ่มอาการไคลน์เฟลเตอร์ (Klinefelter syndrome) มีรูปแบบโครโมโซมเพศเป็นอย่างไร", choices: ["47,XXY", "45,X", "47,XXX", "47,XYY"], ans: 0, exp: "เกิดในเพศชายที่มีโครโมโซม X เกินมา 1 แท่ง ทำให้มีโครโมโซมรวม 47 แท่ง (XXY)" },
+      { q: "การเปลี่ยนแปลงลำดับเบสเพียง 1 คู่เบสบนสาย DNA เรียกว่าการกลายพันธุ์ระดับใด", choices: ["การกลายพันธุ์ระดับยีน (Point mutation)", "การกลายพันธุ์ระดับโครโมโซม (Chromosomal mutation)", "ยูพลอยดี (Euploidy)", "ครอสซิงโอเวอร์ (Crossing over)"], ans: 0, exp: "Point mutation เป็นการเปลี่ยนแปลงเฉพาะจุดเล็กๆ ในลำดับนิวคลีโอไทด์ของยีน" },
+      { q: "เอนไซม์ใดทำหน้าที่ตัดสาย DNA ที่ลำดับเบสจำเพาะในงานพันธุวิศวกรรม", choices: ["เอนไซม์ตัดจำเพาะ (Restriction enzyme)", "ดีเอ็นเอไลเกส (DNA ligase)", "ดีเอ็นเอพอลิเมอเรส (DNA polymerase)", "เฮลิเคส (Helicase)"], ans: 0, exp: "Restriction enzyme เปรียบเสมือนกรรไกรระดับโมเลกุลที่ตัด DNA ตรงตำแหน่งจำเพาะ" },
+      { q: "เทคนิค PCR (Polymerase Chain Reaction) ใช้เพื่อวัตถุประสงค์ใดเป็นหลัก", choices: ["เพิ่มปริมาณชิ้นส่วน DNA เป้าหมายให้มีจำนวนมากในหลอดทดลอง", "แยกขนาดของชิ้นส่วน DNA ด้วยกระแสไฟฟ้า", "เชื่อมสาย DNA สองสายเข้าด้วยกัน", "ตัดต่อยีนเข้าสู่พลาสมิดของแบคทีเรีย"], ans: 0, exp: "PCR ใช้จำลองเพิ่มจำนวน DNA เป้าหมายแบบทวีคูณในระยะเวลาอันสั้น" },
+      { q: "สิ่งมีชีวิตดัดแปรพันธุกรรม (GMOs) หมายถึงข้อใด", choices: ["สิ่งมีชีวิตที่ได้รับการตัดต่อหรือดัดแปลงสารพันธุกรรมด้วยเทคนิคพันธุวิศวกรรม", "สิ่งมีชีวิตที่เกิดจากการผสมพันธุ์ตามธรรมชาติระหว่างสายพันธุ์แท้", "สิ่งมีชีวิตที่เกิดการกลายพันธุ์จากรังสีเอกซ์ตามธรรมชาติ", "สิ่งมีชีวิตที่ได้จากการเพาะเลี้ยงเนื้อเยื่อพืชทั่วไป"], ans: 0, exp: "GMOs คือสิ่งมีชีวิตที่ผ่านกระบวนการดัดแปรสารพันธุกรรมเพื่อให้ได้ลักษณะตามต้องการ" },
+      { q: "กฎการแยก (Law of Segregation) ของเมนเดลเกิดขึ้นสอดคล้องกับการแบ่งเซลล์ระยะใด", choices: ["แอนาเฟส I (Anaphase I) ของไมโอซิส", "เมทาเฟส (Metaphase) ของไมโทซิส", "อินเตอร์เฟส (Interphase)", "เทโลเฟส II (Telophase II)"], ans: 0, exp: "ในระยะ Anaphase I โฮโมโลกัสโครโมโซมจะแยกออกจากกันไปยังขั้วเซลล์ ทำให้แอลลีลแยกออกจากกัน" }
+    ];
+
+    let gameQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let correctCount = 0;
+    let playerName = "";
+    let timer = null;
+    let timeRemaining = 20;
+    const QUESTION_TIME = 20;
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      if (id === "leaderboardScreen") renderLeaderboard();
+    }
+
+    function showAlert(boxId, msg) {
+      const box = document.getElementById(boxId);
+      box.textContent = msg;
+      box.style.display = "block";
+      setTimeout(() => { box.style.display = "none"; }, 4000);
+    }
+
+    function startGame() {
+      const inputName = document.getElementById("playerName").value.trim();
+      if (!inputName) {
+        showAlert("homeAlert", "กรุณากรอกชื่อเล่นหรือชื่อ-สกุลก่อนเริ่มเล่นครับ");
+        return;
+      }
+
+      const playedKey = `dna_quest_played_round_${currentRound}`;
+      if (localStorage.getItem(playedKey)) {
+        showAlert("homeAlert", `คุณได้ส่งคะแนนในรอบที่ ${currentRound} ไปแล้ว กรุณารอแอดมินเปิดรอบใหม่ครับ`);
+        return;
+      }
+
+      playerName = inputName;
+      const count = parseInt(document.getElementById("questionCount").value, 10);
+      const shuffled = [...QUESTION_BANK].sort(() => Math.random() - 0.5);
+      gameQuestions = shuffled.slice(0, Math.min(count, shuffled.length));
+
+      currentIndex = 0;
+      score = 0;
+      correctCount = 0;
+      document.getElementById("liveScore").textContent = "0";
+      showScreen("quizScreen");
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      clearInterval(timer);
+      const item = gameQuestions[currentIndex];
+      document.getElementById("qProgress").textContent = `ข้อที่ ${currentIndex + 1} / ${gameQuestions.length}`;
+      document.getElementById("questionText").textContent = item.q;
+      document.getElementById("explainBox").style.display = "none";
+      document.getElementById("nextBtn").style.display = "none";
+
+      const mappedChoices = item.choices.map((text, idx) => ({ text, isCorrect: idx === item.ans }))
+                                        .sort(() => Math.random() - 0.5);
+
+      const container = document.getElementById("choicesContainer");
+      container.innerHTML = "";
+      mappedChoices.forEach((choice) => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.textContent = choice.text;
+        btn.onclick = () => selectAnswer(btn, choice.isCorrect, mappedChoices, item.exp);
+        container.appendChild(btn);
+      });
+
+      timeRemaining = QUESTION_TIME;
+      updateTimerUI();
+      timer = setInterval(() => {
+        timeRemaining -= 0.1;
+        if (timeRemaining <= 0) {
+          timeRemaining = 0;
+          clearInterval(timer);
+          handleTimeout(mappedChoices, item.exp);
+        }
+        updateTimerUI();
+      }, 100);
+    }
+
+    function updateTimerUI() {
+      document.getElementById("timeLeft").textContent = Math.ceil(timeRemaining);
+      const pct = (timeRemaining / QUESTION_TIME) * 100;
+      document.getElementById("timerBar").style.width = `${Math.max(0, pct)}%`;
+    }
+
+    function selectAnswer(selectedBtn, isCorrect, mappedChoices, explanation) {
+      clearInterval(timer);
+      const buttons = document.querySelectorAll(".choice-btn");
+      buttons.forEach((btn, i) => {
+        btn.disabled = true;
+        if (mappedChoices[i].isCorrect) btn.classList.add("correct");
+      });
+
+      if (isCorrect) {
+        correctCount++;
+        const speedBonus = Math.round(timeRemaining * 25);
+        score += (500 + speedBonus);
+        document.getElementById("liveScore").textContent = score;
+      } else {
+        selectedBtn.classList.add("wrong");
+      }
+
+      const expBox = document.getElementById("explainBox");
+      expBox.innerHTML = `<strong>${isCorrect ? "✅ ถูกต้อง!" : "❌ ยังไม่ถูก"}</strong> ${explanation}`;
+      expBox.style.display = "block";
+      document.getElementById("nextBtn").style.display = "block";
+    }
+
+    function handleTimeout(mappedChoices, explanation) {
+      const buttons = document.querySelectorAll(".choice-btn");
+      buttons.forEach((btn, i) => {
+        btn.disabled = true;
+        if (mappedChoices[i].isCorrect) btn.classList.add("correct");
+      });
+      const expBox = document.getElementById("explainBox");
+      expBox.innerHTML = `<strong>⏰ หมดเวลา!</strong> ${explanation}`;
+      expBox.style.display = "block";
+      document.getElementById("nextBtn").style.display = "block";
+    }
+
+    function nextQuestion() {
+      currentIndex++;
+      if (currentIndex < gameQuestions.length) {
+        loadQuestion();
+      } else {
+        finishGame();
+      }
+    }
+
+    function finishGame() {
+      localStorage.setItem(`dna_quest_played_round_${currentRound}`, "true");
+
+      document.getElementById("resultPlayerInfo").textContent = `ผู้เข้าแข่งขัน: ${playerName} (รอบที่ ${currentRound})`;
+      document.getElementById("finalScore").textContent = score.toLocaleString();
+      document.getElementById("finalStats").textContent = `ตอบถูก ${correctCount} จาก ${gameQuestions.length} ข้อ`;
+
+      if (db) {
+        db.ref("leaderboard").push({
+          name: playerName,
+          score: score,
+          correct: correctCount,
+          total: gameQuestions.length,
+          round: currentRound,
+          timestamp: Date.now()
+        });
+      }
+
+      showScreen("resultScreen");
+    }
+
+    function renderLeaderboard() {
+      const list = document.getElementById("leaderboardList");
+      if (!onlineScores.length) {
+        list.innerHTML = `<div style="text-align:center; color:#94a3b8; padding:24px;">ยังไม่มีผู้ส่งคะแนนในรอบที่ ${currentRound}</div>`;
+        return;
+      }
+
+      list.innerHTML = onlineScores.map((entry, idx) => {
+        const rank = idx + 1;
+        const topClass = rank === 1 ? "top-1" : rank === 2 ? "top-2" : rank === 3 ? "top-3" : "";
+        const medal = rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : rank;
+        return `
+          <div class="lb-item ${topClass}">
+            <div class="lb-left">
+              <div class="rank-badge">${medal}</div>
+              <div>
+                <div style="font-weight:600;">${escapeHtml(entry.name)}</div>
+                <div style="font-size:0.78rem; color:#94a3b8;">ถูก ${entry.correct}/${entry.total} ข้อ</div>
+              </div>
+            </div>
+            <div class="lb-score">${Number(entry.score).toLocaleString()} แต้ม</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function startNewRound() {
+      const pass = document.getElementById("adminPass").value;
+      if (pass !== ADMIN_PASSWORD) {
+        showAlert("adminAlert", "รหัสผ่านแอดมินไม่ถูกต้องครับ");
+        return;
+      }
+      if (!db) {
+        showAlert("adminAlert", "ยังไม่สามารถเชื่อมต่อฐานข้อมูลออนไลน์ได้");
+        return;
+      }
+
+      const nextRound = currentRound + 1;
+      db.ref("gameState/round").set(nextRound).then(() => {
+        document.getElementById("adminPass").value = "";
+        showScreen("leaderboardScreen");
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+  </script>
+</body>
+</html>
